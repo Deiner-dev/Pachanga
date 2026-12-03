@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pachanga</title>
+<meta name="theme-color" content="#1d0f3d">
+<meta name="description" content="Minijuegos para el parche: contra la CPU, por Wi‑Fi u online.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<button class="musbtn" id="musPage" type="button"></button>
+
+<!-- ===== MENÚ PRINCIPAL ===== -->
+<section class="scr page on" id="home"><div class="wrap">
+  <div class="logo" data-logo="PACHANGA"></div>
+  <p class="tag">Minijuegos para el parche</p>
+  <label class="sec namebox"><h3>Tu nombre</h3><input id="meName" maxlength="12" placeholder="¿Cómo te llamas?" autocomplete="off"></label>
+  <div class="mlist">
+    <button class="mbtn" data-go="cpu" style="--c:#ff3d7f;--d:#b51f55"><b>Jugar</b><small>Tú contra la CPU</small></button>
+    <button class="mbtn" data-go="friends" style="--c:#3a86ff;--d:#1d4fb0"><b>Jugar con amigos</b><small>Mismo Wi‑Fi u online</small></button>
+  </div>
+  <p class="msg err" id="homeMsg" role="status"></p>
+</div></section>
+
+<!-- ===== SUBMENÚ AMIGOS ===== -->
+<section class="scr page" id="friends"><div class="wrap">
+  <div class="bar"><button class="ghost" data-go="home">← Volver</button></div>
+  <h2 class="ttl">Jugar con amigos</h2>
+  <p class="note center">Hasta 4 jugadores, cada uno con su teléfono.</p>
+  <div class="mlist">
+    <button class="mbtn" data-go="lan" style="--c:#06a77d;--d:#03664c"><b>Mismo Wi‑Fi</b><small>Todos conectados a la misma red (LAN)</small></button>
+    <button class="mbtn" data-go="online" style="--c:#ff8c42;--d:#b85314"><b>Online</b><small>Amigos en cualquier lugar</small></button>
+  </div>
+  <button class="ghost wide" data-go="local">O jueguen todos en este teléfono (2 a 6)</button>
+</div></section>
+
+<!-- ===== CONTRA LA CPU ===== -->
+<section class="scr page" id="cpu"><div class="wrap">
+  <div class="bar"><button class="ghost" data-go="home">← Volver</button></div>
+  <h2 class="ttl">Contra la CPU</h2>
+  <div class="sec">
+    <h3>Rivales</h3>
+    <div class="chips" id="rivChips"></div>
+    <div class="plist" id="cpuList"></div>
+  </div>
+  <div class="sec">
+    <h3>Dificultad</h3>
+    <div class="chips" id="difChips"></div>
+  </div>
+  <div class="sec">
+    <h3>Torneo</h3>
+    <div class="row"><span class="lbl">Gana quien llegue a</span><div class="chips tchips"></div><span class="lbl">puntos</span></div>
+    <button class="big" data-torneo>¡A jugar!</button>
+  </div>
+  <div class="sec">
+    <h3>O elige un juego</h3>
+    <div class="grid ggrid"></div>
+  </div>
+</div></section>
+
+<!-- ===== TODOS EN ESTE TELÉFONO ===== -->
+<section class="scr page" id="local"><div class="wrap">
+  <div class="bar"><button class="ghost" data-go="friends">← Volver</button></div>
+  <h2 class="ttl">En este teléfono</h2>
+  <div class="sec">
+    <h3>¿Cuántos juegan?</h3>
+    <div class="chips" id="nChips"></div>
+    <div class="plist" id="plist"></div>
+  </div>
+  <div class="sec">
+    <h3>Torneo</h3>
+    <div class="row"><span class="lbl">Gana quien llegue a</span><div class="chips tchips"></div><span class="lbl">puntos</span></div>
+    <button class="big" data-torneo>¡A jugar!</button>
+    <p class="note">Juegos al azar, uno tras otro. Cada ronda que ganas suma un punto.</p>
+  </div>
+  <div class="sec">
+    <h3>O elige un juego</h3>
+    <div class="grid ggrid"></div>
+  </div>
+</div></section>
+
+<!-- ===== CREAR / UNIRSE (LAN u Online) ===== -->
+<section class="scr page" id="net"><div class="wrap">
+  <div class="bar"><button class="ghost" data-go="friends">← Volver</button></div>
+  <h2 class="ttl" id="netTitle"></h2>
+  <p class="note center" id="netNote"></p>
+  <p class="tip" id="netTip" hidden>¿No hay Wi‑Fi? Un teléfono con datos activa su zona Wi‑Fi (punto de acceso) y los demás se conectan a ella.</p>
+  <div id="netOn">
+  <div class="sec">
+    <h3>Crear partida</h3>
+    <p class="note">Inventa un código de 4 letras o números. Tus amigos lo escriben para entrar.</p>
+    <div class="coderow"><input class="codein" id="hostCode" data-btn="#hostGo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB12" aria-label="Código de la partida"><button class="ghost" id="rndCode">Al azar</button></div>
+    <button class="big" id="hostGo">Crear partida</button>
+  </div>
+  <div class="sec">
+    <h3>Unirse a una partida</h3>
+    <p class="note">Escribe el código que te dio quien creó la partida.</p>
+    <input class="codein" id="joinCode" data-btn="#joinGo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB12" aria-label="Código para unirse">
+    <button class="big blue" id="joinGo">Unirse</button>
+  </div>
+  </div>
+  <div id="netLan" hidden>
+    <div class="sec">
+      <h3>Crear partida</h3>
+      <p class="note">Tú tienes la sala. Para que entre cada amigo se escanean dos códigos QR: él escanea el tuyo y tú escaneas el suyo.</p>
+      <button class="big" id="lanHostGo">Crear partida</button>
+    </div>
+    <div class="sec">
+      <h3>Unirse a una partida</h3>
+      <p class="note">Pide a quien creó la partida que toque «Añadir amigo» y escanea su código QR.</p>
+      <button class="big blue" id="lanJoinGo">Escanear código QR</button>
+    </div>
+  </div>
+  <p class="msg" id="netMsg" role="status"></p>
+</div></section>
+
+<!-- ===== SALA DE ESPERA ===== -->
+<section class="scr page" id="lobby"><div class="wrap">
+  <div class="bar"><button class="ghost" id="lbExit">← Salir de la sala</button><span class="pill" id="lbKind"></span></div>
+  <div class="sec center" id="lbAddSec">
+    <h3>Sala por Wi‑Fi</h3>
+    <p class="note">Toca «Añadir amigo» una vez por cada amigo. Máximo 4 jugadores.</p>
+    <button class="big blue" id="lbAdd">Añadir amigo</button>
+  </div>
+  <div class="sec center" id="lbCodeSec">
+    <h3>Código de la sala</h3>
+    <div class="code" id="lbCode"></div>
+    <p class="note">Máximo 4 jugadores</p>
+  </div>
+  <div class="sec">
+    <h3>Jugadores</h3>
+    <ul class="lb" id="lbList"></ul>
+  </div>
+  <div id="lbHost">
+    <div class="sec">
+      <h3>Torneo</h3>
+      <div class="row"><span class="lbl">Gana quien llegue a</span><div class="chips tchips"></div><span class="lbl">puntos</span></div>
+      <button class="big" data-torneo>¡A jugar!</button>
+      <p class="note" id="lbNeed"></p>
+    </div>
+    <div class="sec">
+      <h3>O elige un juego</h3>
+      <div class="grid ggrid"></div>
+    </div>
+  </div>
+  <div class="sec center" id="lbGuest">
+    <p class="wait">Esperando a que el anfitrión empiece…</p>
+    <p class="note" id="lbTarget"></p>
+  </div>
+</div></section>
+
+<!-- ===== JUEGO ===== -->
+<section class="scr" id="game">
+  <div class="pads top" id="padsTop"></div>
+  <div class="arena" id="arena">
+    <canvas id="cv"></canvas>
+    <button class="exit" id="exit" aria-label="Salir">Salir</button>
+    <button class="musbtn ing" id="musGame" type="button"></button>
+    <div class="ov hide" id="ov"><div class="card" id="card"></div></div>
+  </div>
+  <div class="pads bot" id="padsBot"></div>
+</section>
+
+<!-- ===== EMPAREJAR POR QR (Mismo Wi‑Fi) ===== -->
+<div class="pair" id="pair" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="pcard">
+    <h2 id="pTitle"></h2>
+    <p class="ptext" id="pText"></p>
+    <canvas id="pQR" hidden></canvas>
+    <div class="pcam" id="pCam" hidden><video id="pVid" playsinline muted></video><i></i></div>
+    <p class="pmsg" id="pMsg" role="status"></p>
+    <button class="cbtn" id="pNext" hidden></button>
+    <details class="pman" id="pMan">
+      <summary>¿Problemas con la cámara?</summary>
+      <p id="pManTxt"></p>
+      <textarea id="pTxt" rows="4" spellcheck="false" autocomplete="off"></textarea>
+      <button class="cbtn alt" id="pManBtn"></button>
+    </details>
+    <button class="cbtn alt" id="pCancel">Cancelar</button>
+  </div>
+</div>
+
+<script src="script/vendor/qrcode.js"></script>
+<script src="script/script.js"></script>
+</body>
+</html>
