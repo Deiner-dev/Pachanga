@@ -1,6 +1,6 @@
 // Service worker: guarda el juego en el teléfono para que abra sin internet.
 // Cuando cambies cualquier archivo del juego, sube el número de VERSION para que los teléfonos lo actualicen.
-const VERSION = 'pachanga-v2';
+const VERSION = 'pachanga-v3';
 const FILES = [
   './',
   './index.html',
@@ -33,7 +33,10 @@ self.addEventListener('activate', e => {
 // Primero lo guardado (rápido y sin internet); si hay red, se actualiza en segundo plano.
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // la configuración y el servidor de salas siempre van a la red, nunca a lo guardado
+  if (url.pathname.endsWith('/config.json') || url.pathname.includes('/peerjs')) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: true }) ||
       (req.mode === 'navigate' ? await cache.match('./index.html') : null);

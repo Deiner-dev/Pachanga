@@ -611,7 +611,16 @@ const randCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[
 const codeOk=c=>/^[A-Z0-9]{4}$/.test(c);
 const pid=c=>`pachanga-${netKind}-${c.toLowerCase()}`;
 const cleanName=s=>String(s||'').trim().slice(0,12);
-function peerCfg(){return{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}}}
+function peerCfg(){const c={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+  // con el servidor propio (Render) las salas se crean ahí; si no hay (ej. GitHub Pages) se usa el servidor público de PeerJS
+  if(SRV&&SRV.peer){const https=location.protocol==='https:';Object.assign(c,{host:location.hostname,port:+location.port||(https?443:80),path:SRV.peer.path,secure:https})}
+  return c}
+// configuración del servidor (server.js en Render): ¿hay servidor de salas propio? ¿está activo el modo Online (JUGAR_ONLINE)?
+let SRV=null;
+function loadSrv(){if(!/^https?:$/.test(location.protocol))return;
+  fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&typeof c==='object'){SRV=c;onlineUI()}}).catch(()=>{})}
+function onlineUI(){const b=document.querySelector('#friends [data-go=online]');if(!b)return;const off=SRV&&SRV.online===false;
+  b.disabled=!!off;b.querySelector('small').textContent=off?'No disponible por ahora':'Amigos en cualquier lugar'}
 function loadPeer(){if(window.Peer)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src=PEERJS;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('peerjs'))};document.head.appendChild(s)})}
 function netAll(m){for(const p of players)if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(_){}}
 function netSend(m){if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(_){}}
@@ -629,8 +638,8 @@ document.querySelectorAll('.codein').forEach(el=>{
   el.addEventListener('input',()=>{const v=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(v!==el.value)el.value=v});
   el.addEventListener('keydown',e=>{if(e.key==='Enter')$(el.dataset.btn).click()})});
 $('#rndCode').addEventListener('click',()=>{$('#hostCode').value=randCode()});
-$('#hostGo').addEventListener('click',()=>{const c=$('#hostCode').value;if(!codeOk(c))return netMsg('El código debe tener 4 letras o números.',1);au();busy(true);hostCreate(c)});
-$('#joinGo').addEventListener('click',()=>{const c=$('#joinCode').value;if(!codeOk(c))return netMsg('El código tiene 4 letras o números.',1);au();busy(true);guestJoin(c)});
+$('#hostGo').addEventListener('click',()=>{if(SRV&&SRV.online===false)return netMsg('El modo Online está apagado en el servidor.',1);const c=$('#hostCode').value;if(!codeOk(c))return netMsg('El código debe tener 4 letras o números.',1);au();busy(true);hostCreate(c)});
+$('#joinGo').addEventListener('click',()=>{if(SRV&&SRV.online===false)return netMsg('El modo Online está apagado en el servidor.',1);const c=$('#joinCode').value;if(!codeOk(c))return netMsg('El código tiene 4 letras o números.',1);au();busy(true);guestJoin(c)});
 
 // --- anfitrión ---
 async function hostCreate(code){
@@ -857,6 +866,7 @@ $('#lbExit').addEventListener('click',()=>openNet(netKind));
 logos();
 document.querySelectorAll('.musbtn').forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="sl" d="M3 3l18 18"/></svg>';b.addEventListener('click',e=>{e.stopPropagation();musToggle()})});
 musUI();
+loadSrv();
 // PWA: guarda el juego en el teléfono para abrirlo sin internet (necesita https o localhost)
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const go=()=>{thumbs();requestAnimationFrame(t=>{last=t;frame(t)})};
